@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "prometheus",
+  "version": "${version}",
+  "name": "Prometheus",
+  "description": "Prometheus was punished by the gods for giving the gift of knowledge to man. He was cast into the bowels of the earth and pecked by birds.",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/prometheus/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-datagen": [
+      "com.dolphin2point0.prometheus.client.PrometheusDataGenerator"
+    ],
+    "client": [
+      "com.dolphin2point0.prometheus.client.PrometheusClient"
+    ],
+    "main": [
+      "com.dolphin2point0.prometheus.Prometheus"
+    ]
+  },
+  "mixins": [
+    "prometheus.mixins.json",
+    {
+      "config": "prometheus.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}

@@ -1,0 +1,104 @@
+package com.dolphin2point0.prometheus;
+
+import com.dolphin2point0.prometheus.item.BurningStickItem;
+import com.dolphin2point0.prometheus.item.WaterDippedStick;
+import com.mojang.serialization.Codec;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FireBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
+
+public class Prometheus implements ModInitializer {
+    public static final String MOD_ID = "prometheus";
+    public static Item BURNING_STICK;
+    public static Item WATER_DIPPED_STICK;
+    public static DataComponentType<Integer> BURN_TIME;
+    public static DataComponentType<Long> START_TICK;
+    public static DataComponentType<Float> PROGRESS;
+
+    @Override
+    public void onInitialize() {
+        FireBlock block = (FireBlock) Blocks.FIRE;
+        block.setFlammable(Blocks.CAMPFIRE, 0, 50);
+        BURNING_STICK = registerItem("burning_stick", BurningStickItem::new, new Item.Properties().stacksTo(1).customDamage(((stack, amount, entity, slot, breakCallback) -> 0)));
+        WATER_DIPPED_STICK = registerItem("water_dipped_stick", WaterDippedStick::new, new Item.Properties());
+        BURN_TIME = registerComponent("burn_time", (b) -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+        START_TICK = registerComponent("total_burn_time", (b) -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+        PROGRESS = registerComponent("progress", (b) -> b.persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT));
+        UseItemCallback.EVENT.register((ply, world, hand) -> {
+            if(world.isClientSide()) return InteractionResult.PASS;
+
+            ItemStack stack = ply.getItemInHand(hand);
+            if(ply.gameMode() == GameType.SPECTATOR || !stack.is(Items.STICK)) {
+                return InteractionResult.PASS;
+            }
+            HitResult result = ply.pick(ply.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE), 0, true);
+            if (result.getType() != HitResult.Type.BLOCK) {
+                return InteractionResult.PASS;
+            }
+            BlockHitResult r = (BlockHitResult) result;
+            BlockState blockState = world.getBlockState(r.getBlockPos());
+            FluidState fluidState = world.getFluidState(r.getBlockPos());
+            if(blockState.is(Blocks.FIRE) || blockState.is(Blocks.LAVA) || fluidState.is(Fluids.LAVA)) {
+                ItemStack newStack = new ItemStack(BURNING_STICK);
+                newStack.set(START_TICK, world.getGameTime());
+                newStack.set(BURN_TIME, 40);
+                if(stack.getCount() == 1) {
+                    ply.setItemInHand(hand, newStack);
+                } else {
+                    stack.shrink(1);
+                    ply.addItem(newStack);
+                }
+                ply.setRemainingFireTicks(100);
+                return InteractionResult.CONSUME;
+            }
+            if(fluidState.is(Fluids.WATER)) {
+                ItemStack newStack = new ItemStack(WATER_DIPPED_STICK);
+                if(stack.getCount() == 1) {
+                    ply.setItemInHand(hand, newStack);
+                } else {
+                    stack.shrink(1);
+                    ply.addItem(newStack);
+                }
+                return InteractionResult.CONSUME;
+            }
+            return InteractionResult.PASS;
+        });
+    }
+
+    public static Item registerItem(String name, Function<Item.Properties, Item> itemFactory, Item.Properties settings) {
+        return register(BuiltInRegistries.ITEM, Registries.ITEM, name, (key) -> itemFactory.apply(settings.setId(key)));
+    }
+
+    public static <T> DataComponentType<T> registerComponent(String name, UnaryOperator<DataComponentType.Builder<T>> unaryOperator) {
+        return register(BuiltInRegistries.DATA_COMPONENT_TYPE, Registries.DATA_COMPONENT_TYPE, name, (key) -> unaryOperator.apply(DataComponentType.builder()).build());
+    }
+
+    public static <T, A extends T> A register(Registry<T> registry, ResourceKey<? extends Registry<T>> type, String name, Function<ResourceKey<T>, A> function) {
+        ResourceKey<T> key = ResourceKey.create(type, Identifier.fromNamespaceAndPath(MOD_ID, name));
+        A value = function.apply(key);
+        Registry.register(registry, key, value);
+        return value;
+    }
+}
