@@ -4,8 +4,13 @@
   "package": "com.dolphin2point0.prometheus.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractFurnaceBlockEntityMixin",
     "CampfireBlockMixin",
-    "FireBlockMixin"
+    "FireBlockMixin",
+    "FireChargeItemMixin",
+    "FlintAndSteelItemMixin",
+    "FurnaceBlockMixin",
+    "SilverfishMixin"
   ],
   "injectors": {
     "defaultRequire": 1
