@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_campfire",
+  "textures": {
+    "fire": "prometheus:block/hot_campfire_fire",
+    "lit_log": "prometheus:block/hot_campfire_log_lit"
+  }
+}

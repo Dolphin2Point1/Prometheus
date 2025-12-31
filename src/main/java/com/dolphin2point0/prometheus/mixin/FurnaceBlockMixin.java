@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 public class FurnaceBlockMixin implements WorldIgnitableBlock {
     @Intrinsic(displace = true)
     @Override
-    public void prometheus$ignite(Level level, BlockPos pos) {
-        ((WorldIgnitableBlock) level.getBlockEntity(pos)).prometheus$ignite(level, pos);
+    public boolean prometheus$ignite(Level level, BlockPos pos, boolean veryHot) {
+        return ((WorldIgnitableBlock) level.getBlockEntity(pos)).prometheus$ignite(level, pos, veryHot);
     }
 }

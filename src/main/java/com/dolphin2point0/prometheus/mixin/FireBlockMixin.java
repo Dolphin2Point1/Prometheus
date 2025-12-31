@@ -18,7 +18,7 @@ public class FireBlockMixin {
     public void prometheus$testBlockFlammable(Level level, BlockPos pos, int i, RandomSource randomSource, int j, CallbackInfo ci) {
         Block block = level.getBlockState(pos).getBlock();
         if(block instanceof WorldIgnitableBlock iblock) {
-            iblock.prometheus$ignite(level, pos);
+            iblock.prometheus$ignite(level, pos, false);
             ci.cancel();
         }
     }

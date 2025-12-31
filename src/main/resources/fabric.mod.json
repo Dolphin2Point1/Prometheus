@@ -18,6 +18,9 @@
     ],
     "main": [
       "com.dolphin2point0.prometheus.Prometheus"
+    ],
+    "voicechat": [
+      "com.dolphin2point0.prometheus.voice.VoicePlugin"
     ]
   },
   "mixins": [

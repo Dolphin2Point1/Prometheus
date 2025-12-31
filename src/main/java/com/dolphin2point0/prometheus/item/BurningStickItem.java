@@ -1,6 +1,7 @@
 package com.dolphin2point0.prometheus.item;
 
 import com.dolphin2point0.prometheus.Prometheus;
+import com.dolphin2point0.prometheus.duck.WorldIgnitableBlock;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -31,9 +32,16 @@ public class BurningStickItem extends Item {
     // HACK!
     public static long CLIENT_GAME_TIME;
     public static int SAFE_TICKS = 2;
+    public final boolean veryHot;
 
-    public BurningStickItem(Properties properties) {
+    @Override
+    public boolean canFitInsideContainerItems() {
+        return false;
+    }
+
+    public BurningStickItem(Properties properties, boolean veryHot) {
         super(properties);
+        this.veryHot = veryHot;
     }
 
     @Override
@@ -61,6 +69,16 @@ public class BurningStickItem extends Item {
         BlockPos blockPos = useOnContext.getClickedPos();
         BlockState blockState = level.getBlockState(blockPos);
         ItemStack itemStack = useOnContext.getItemInHand();
+        if(blockState.getBlock() instanceof WorldIgnitableBlock wib && wib.prometheus$ignite(level, blockPos, veryHot)) {
+            level.playSound(player, blockPos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
+            level.setBlock(blockPos, blockState.setValue(BlockStateProperties.LIT, true), 11);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+            if (player != null) {
+                itemStack.shrink(1);
+            }
+
+            return InteractionResult.SUCCESS;
+        }
         if(CampfireBlock.canLight(blockState) || CandleBlock.canLight(blockState) || CandleCakeBlock.canLight(blockState)) {
             level.playSound(player, blockPos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
             level.setBlock(blockPos, blockState.setValue(BlockStateProperties.LIT, true), 11);

@@ -21,7 +21,8 @@ public class CampfireBlockMixin implements WorldIgnitableBlock {
 
     @Intrinsic(displace = true)
     @Override
-    public void prometheus$ignite(Level level, BlockPos pos) {
+    public boolean prometheus$ignite(Level level, BlockPos pos, boolean veryHot) {
         level.setBlock(pos, level.getBlockState(pos).setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL);
+        return true;
     }
 }

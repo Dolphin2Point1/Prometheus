@@ -54,8 +54,8 @@ public abstract class AbstractFurnaceBlockEntityMixin extends BaseContainerBlock
     }
 
     @Intrinsic(displace = true)
-    public void prometheus$ignite(Level level, BlockPos pos) {
-        if(isLit()) return;
+    public boolean prometheus$ignite(Level level, BlockPos pos, boolean veryHot) {
+        if(isLit() || !veryHot) return false;
         ItemStack fuelItem = this.items.get(1);
         this.litTimeRemaining = this.getBurnDuration(level.fuelValues(), fuelItem);
         this.litTotalTime = this.litTimeRemaining;
@@ -67,6 +67,7 @@ public abstract class AbstractFurnaceBlockEntityMixin extends BaseContainerBlock
             }
             prometheus$updated = true;
         }
+        return true;
     }
 
     // necessary unfortunately

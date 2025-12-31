@@ -29,8 +29,7 @@ public abstract class FireChargeItemMixin {
         Level level = context.getLevel();
         BlockPos blockPos = context.getClickedPos();
         BlockState blockState = level.getBlockState(blockPos);
-        if(blockState.getBlock() instanceof WorldIgnitableBlock wib) {
-            wib.prometheus$ignite(level, blockPos);
+        if(blockState.getBlock() instanceof WorldIgnitableBlock wib && wib.prometheus$ignite(level, blockPos, true)) {
             this.playSound(level, blockPos);
             level.setBlock(blockPos, blockState.setValue(BlockStateProperties.LIT, true), 11);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
