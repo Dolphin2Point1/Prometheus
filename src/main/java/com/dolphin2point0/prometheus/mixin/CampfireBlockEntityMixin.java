@@ -40,13 +40,11 @@ public class CampfireBlockEntityMixin extends BlockEntity implements GameEventLi
         mCampfire.prometheus$heat = Math.max(mCampfire.prometheus$heat, 0);
 
         if(!state.is(Prometheus.VERY_HOT_CAMPFIRE) && mCampfire.prometheus$heat >= Config.veryHotCampfireHeat) {
-            Prometheus.LOGGER.info("replacing with a very hot campfire!");
-            level.getServer().execute(() -> level.setBlock(pos, VeryHotCampfire.getVeryHotCampfireEquivalent(state), 2, 0));
-
+            level.getServer().execute(() -> level.setBlockAndUpdate(pos, VeryHotCampfire.getVeryHotCampfireEquivalent(state)));
         }
 
         if(state.is(Prometheus.VERY_HOT_CAMPFIRE) && mCampfire.prometheus$heat < Config.veryHotCampfireHeat - (Config.breathHeatAmount + 1)) {
-            level.getServer().execute(() -> level.setBlock(pos, VeryHotCampfire.getCampfireEquivalent(state), 2, 0));
+            level.getServer().execute(() -> level.setBlockAndUpdate(pos, VeryHotCampfire.getCampfireEquivalent(state)));
         }
     }
 
@@ -64,6 +62,5 @@ public class CampfireBlockEntityMixin extends BlockEntity implements GameEventLi
 
         prometheus$heat += Config.breathHeatAmount;
         prometheus$heat = Math.min(prometheus$heat, 200);
-        Prometheus.LOGGER.info("Recieved breath! The current heat is " + prometheus$heat + ".");
     }
 }

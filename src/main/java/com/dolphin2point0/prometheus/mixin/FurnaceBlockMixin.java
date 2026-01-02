@@ -4,11 +4,9 @@ import com.dolphin2point0.prometheus.duck.WorldIgnitableBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FurnaceBlock;
-import org.spongepowered.asm.mixin.Debug;
 import org.spongepowered.asm.mixin.Intrinsic;
 import org.spongepowered.asm.mixin.Mixin;
 
-@Debug(export = true)
 @Mixin(FurnaceBlock.class)
 public class FurnaceBlockMixin implements WorldIgnitableBlock {
     @Intrinsic(displace = true)
