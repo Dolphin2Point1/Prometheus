@@ -44,6 +44,10 @@ repositories {
         name = "Terraformers"
         url = "https://maven.terraformersmc.com/"
     }
+    maven {
+        name = "Gegy"
+        url = uri("https://maven.gegy.dev")
+    }
 }
 
 dependencies {
@@ -62,6 +66,8 @@ dependencies {
 
     modImplementation ("com.terraformersmc:modmenu:${project.modmenu_version}")
     modImplementation include ("eu.midnightdust:midnightlib:${project.midnightlib_version}")
+
+    modLocalRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:${project.ldl_version}")
 }
 
 processResources {

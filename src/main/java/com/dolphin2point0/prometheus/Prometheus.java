@@ -113,7 +113,7 @@ public class Prometheus implements ModInitializer {
                 ply.setRemainingFireTicks(100);
                 return InteractionResult.CONSUME;
             }
-            if(fluidState.is(Fluids.WATER)) {
+            if(blockState.is(Blocks.WATER) || fluidState.is(Fluids.WATER)) {
                 ItemStack newStack = new ItemStack(WATER_DIPPED_STICK);
                 if(stack.getCount() == 1) {
                     ply.setItemInHand(hand, newStack);

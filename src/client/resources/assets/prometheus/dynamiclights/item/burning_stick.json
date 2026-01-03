@@ -1,0 +1,7 @@
+{
+  "match": {
+    "items": "prometheus:burning_stick"
+  },
+  "luminance": 12,
+  "water_sensitive": true
+}

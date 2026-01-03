@@ -34,7 +34,7 @@ public class CampfireListener implements GameEventListener {
 
     @Override
     public int getListenerRadius() {
-        return 1;
+        return 2;
     }
 
     @Override
